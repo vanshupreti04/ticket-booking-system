@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-paper; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark disabled:bg-line disabled:text-ink-faint; }
+  .btn-ghost { @apply btn border border-line bg-card text-ink hover:border-ink-faint disabled:opacity-50; }
+  .btn-danger { @apply btn bg-stamp text-white hover:opacity-90 disabled:opacity-50; }
+  .field { @apply w-full rounded-lg border border-line bg-card px-3 py-2.5 text-sm text-ink placeholder:text-ink-faint focus:border-brand; }
+  .label { @apply mb-1 block text-sm font-semibold text-ink-soft; }
+
+  /* ---- Ticket stub: main body + perforated tear-off stub with notches ---- */
+  .ticket { @apply relative flex flex-col overflow-hidden rounded-2xl bg-card shadow-[0_1px_0_#D5DBE8,0_8px_24px_-12px_rgba(20,33,61,0.25)] md:flex-row; }
+  .ticket-stub { @apply relative flex shrink-0 flex-col justify-between gap-4 border-t-2 border-dashed border-line p-5 md:w-56 md:border-l-2 md:border-t-0; }
+  .ticket-stub::before, .ticket-stub::after {
+    content: ''; position: absolute; width: 22px; height: 22px; border-radius: 9999px; background: theme('colors.paper');
+  }
+  /* Mobile: stub sits below, notches on left/right of the tear line */
+  .ticket-stub::before { top: -12px; left: -12px; }
+  .ticket-stub::after { top: -12px; right: -12px; }
+  @media (min-width: 768px) {
+    /* Desktop: stub sits right, notches on top/bottom of the tear line */
+    .ticket-stub::before { top: -12px; left: -12px; }
+    .ticket-stub::after { top: auto; bottom: -12px; left: -12px; right: auto; }
+  }
+
+  .stamp { @apply inline-block -rotate-6 rounded-md border-2 border-stamp px-2.5 py-0.5 font-display text-sm font-extrabold tracking-wide text-stamp; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
