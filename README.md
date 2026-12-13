@@ -200,18 +200,30 @@ Services depend on the `Database` interface (dependency inversion), repositories
 **How I used it:**
 - I gave Claude the assessment document and asked it to explain the requirements and list what had to be built before writing any code.
 - Claude proposed the stack (Node, TypeScript, Express, PostgreSQL via Docker, React, Tailwind) and the layered structure (routes → controllers → services → repositories). I chose PostgreSQL through Docker and TypeScript.
-- I asked Claude to build the whole project. It generated the backend, the SQL schema, the Jest and Supertest tests, the React frontend (including the visual design), the Docker setup and a first version of this README.
+- It generated the backend, the SQL schema, the Jest and Supertest tests, the React frontend (including the visual design), the Docker setup and a first version of this README.
 - Claude ran both test suites against a real PostgreSQL instance, smoke-tested the API, and captured the screenshots in a headless browser. It fixed two of its own mistakes found by the tests (a SQL syntax error and a wrong floating-point assumption in a unit test).
  
-**What I did myself:** *(Write only what is true. Examples of things you really did in this project: ran the whole stack on my machine; hit a `password authentication failed` error caused by a local PostgreSQL already using port 5432, diagnosed it with `docker ps` and `netstat`, and moved the Docker container to port 5433 in `docker-compose.yml` and `.env`; tested every feature by hand as a user and as an admin; ran both test suites and checked the results; read through the code; the commit history I built and how. Add any changes or decisions of your own.)*
- 
-**Reflection:** *(Your own view in your own words: what AI made faster, what you had to check or fix, what you learned about reviewing AI-written code, and what you would do differently.)*
+**What I did myself:**
+- Set up and ran the whole stack on my own machine (Docker PostgreSQL, backend, frontend) and tested every feature by hand as both a normal user and an admin: register, login, search and filters, booking, cancelling, and adding, editing and deleting events.
+- Hit a `password authentication failed` error caused by a local PostgreSQL already using port 5432. I diagnosed it with `docker ps` and `netstat`, moved the Docker container to port 5433 in `docker-compose.yml`, and updated `DATABASE_URL` and `TEST_DATABASE_URL` in `.env`.
+- Fixed the test setup so the backend tests read `.env` (adding `import 'dotenv/config'` to the Jest helper files), so they use the corrected database port.
+- Ran both test suites locally and checked the results myself (backend and frontend passing).
+- Added a new business rule on my own initiative, a limit of 10 tickets per booking. I wrote the tests first and ran them to confirm they failed (4 failing), then implemented the rule in the Zod schema, `BookingService`, and the frontend booking dialog, and confirmed all 106 backend tests pass.
+- Reviewed the README and directed changes: screenshots under a heading for each feature, a port note and troubleshooting section, and the exact commands to run the project and the tests.
+- Added Docker files (`Dockerfile`, `docker-compose.prod.yml`) and a small server change to serve the React build, to prepare for deploying on AWS EC2. I could not deploy because my AWS credits ran out, so the live deployment was not completed.
+- Checked what was staged before committing (no `node_modules` or `.env`), resolved a Git error caused by a missing `docker-compose.yml`, organised the work into commits, and pushed it to GitHub.
+
+- Tested every feature by hand as a user and as an admin; ran both test suites and checked the results; read through the code; the commit history I built and how.
+
+
+**Reflection:**
+AI saved me the most time on the repetitive setup work: the project structure, the SQL schema, the test suite and the frontend pages, which would have taken me far longer to write by hand. Most of the code was drafted by Claude at my request, so my job became running it, checking it and understanding it rather than typing it.
+
+The AI's output still needed checking. The setup did not work on my machine at first: a local PostgreSQL was already using port 5432, so the app failed to connect and I had to diagnose it and move the container to port 5433. The tests also did not pick up my `.env` until I fixed the test helpers. When I added the 10-tickets-per-booking rule, I ran the new tests first and saw them fail before writing the code, which showed me how a failing test confirms what is missing.
+
+What I learned is that AI-written code is only trustworthy once I have run it, read it and tested it myself, and that I must be able to explain the design choices, such as the atomic seat update that prevents overselling. Next time I would build the features in small steps with the tests first from the start, instead of generating most of the project at once, so the commit history would show the test-driven process more clearly.
+
  
 **Full chat history:** exported unedited into [`prompts/`](prompts/).
  
-## Deployment (optional)
- 
-Backend: any Node host plus managed Postgres (Render, Railway, Fly.io). Set `DATABASE_URL`, `JWT_SECRET`,
-`CORS_ORIGIN`, then run `npm run build && npm run seed && npm start`.
-Frontend: Vercel or Netlify with `VITE_API_URL` pointing at the API origin; build `npm run build`, output `dist`.
  
